@@ -25,7 +25,9 @@ FT.FINAL_ENCOUNTERS = {
   [429] = { [346] = true, [361] = true, [368] = true }, -- Dire Maul: Alzzin the Wildshaper, Prince Tortheldrin, King Gordok
   [2784] = { [3080] = true }, -- Demon Fall Canyon: Azgaloth
   [2959] = { [3303] = true }, -- City of Dalaran: Shade of the Archmage
+  [2970] = { [3479] = true }, -- The Drowned City: Min'loth the Serpent
   [2998] = { [3482] = true }, -- Excavation Site: Wetlands: Relic Guardian
+  [3039] = { [3451] = true }, -- Krol'dok Stronghold: Overseer Mugg
   [3065] = { [3496] = true }, -- The Hall of Thanes: Durgen Dirgehammer
 }
 
