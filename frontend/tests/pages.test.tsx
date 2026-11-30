@@ -140,6 +140,11 @@ describe("character profile", () => {
     expect(screen.queryByText(/does not identify the account owner/)).not.toBeInTheDocument();
     expect(screen.queryByText("Latest known equipment")).not.toBeInTheDocument();
     expect(screen.getByText("1.00")).toBeInTheDocument(); // deaths per run
+    const summary = screen.getByRole("region", { name: "Summary" });
+    for (const stat of ["Observed runs", "Median DPS", "Deaths per run", "Death-free runs"]) {
+      expect(within(summary).getByText(stat)).toBeInTheDocument();
+    }
+    expect(within(summary).getAllByText(/^Based on|^Not enough eligible runs|^No data/)).toHaveLength(4); // and no others
     expect(screen.getAllByRole("link", { name: "Hall of Thanes" }).length).toBeGreaterThan(0);
     expect(screen.getByText("10/14/26")).toBeInTheDocument(); // first observed
     expect(screen.queryByRole("link", { name: /Report incorrect data/ })).not.toBeInTheDocument();
