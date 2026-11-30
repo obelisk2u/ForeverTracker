@@ -1,6 +1,7 @@
 """The app keeps the ForeverTracker addon up to date with the copy it carries (addon.py)."""
 
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -116,6 +117,38 @@ def test_an_interrupted_swap_leaves_the_old_version_in_place(game, carried, monk
     assert addon.toc_version(installed) == (0, 2, 12)
     assert (installed / "Core" / "Old.lua").is_file()
     assert sorted(p.name for p in installed.parent.iterdir()) == ["ForeverTracker", "SomeOtherAddon"]
+
+
+def killed_mid_swap(installed: Path, source: Path) -> None:
+    """The folders as they are when the app dies between the swap's two renames."""
+    shutil.copytree(source, installed.parent / ".ForeverTracker.new")
+    installed.rename(installed.parent / ".ForeverTracker.old")
+
+
+def test_an_app_killed_mid_swap_puts_the_addon_back_and_then_updates_it(game, carried):
+    flavor, installed = game
+    killed_mid_swap(installed, carried)
+    assert not installed.exists()
+    assert keep(flavor, carried) == [installed]
+    assert addon.toc_version(installed) == (0, 2, 13)
+    assert sorted(p.name for p in installed.parent.iterdir()) == ["ForeverTracker", "SomeOtherAddon"]
+
+
+@pytest.mark.parametrize("reason", ["switched off", "game running"])
+def test_the_addon_is_put_back_even_when_it_cannot_be_updated(game, carried, reason):
+    flavor, installed = game
+    killed_mid_swap(installed, carried)
+    cfg = Config(wow_paths=[str(flavor)], update_addon=reason != "switched off")
+    assert addon.keep_updated(cfg, source=carried, is_running=lambda _f: True) == []
+    assert addon.toc_version(installed) == (0, 2, 12)
+    assert (installed / "Core" / "Old.lua").is_file()
+
+
+def test_leftovers_of_a_finished_swap_never_bring_back_a_removed_addon(game, carried):
+    flavor, installed = game
+    installed.rename(installed.parent / ".ForeverTracker.old")  # could not be deleted; the player then removed the addon
+    assert keep(flavor, carried) == []
+    assert not installed.exists()
 
 
 def test_only_the_packaged_app_carries_an_addon():

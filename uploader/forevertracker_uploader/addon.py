@@ -9,7 +9,8 @@ game's ``Interface\\AddOns\\ForeverTracker`` folder with it:
 * only where the addon is installed: one the player removed is never put back;
 * never with an older or equal version (by ``## Version`` in ForeverTracker.toc);
 * nothing else in the game folder is touched. The copy is staged next to the addon and swapped in
-  with two renames, so an interrupted update leaves the old version in place.
+  with two renames, so a failed update leaves the old version in place; if the app is killed between
+  them, the next pass puts the old version back.
 
 The copy arrives with the app's own updates, which are only installed when Windows confirms they are
 signed by the same publisher (update.py), so this adds no download of its own. ``"update_addon":
@@ -131,10 +132,27 @@ def game_running(flavor: Path) -> bool:
         return True
 
 
+def _swap_folders(target: Path) -> tuple[Path, Path]:
+    return target.parent / f".{ADDON}.new", target.parent / f".{ADDON}.old"
+
+
+def recover_interrupted(wow_paths: list[str]) -> None:
+    """Put the old version back where the app was killed between the swap's two renames. Only then are
+    both folders there and the addon missing: a finished or failed swap leaves no new copy behind, so
+    an addon the player removed is never put back."""
+    for raw in wow_paths:
+        for flavor in _flavors(raw):
+            target = flavor / "Interface" / "AddOns" / ADDON
+            staging, old = _swap_folders(target)
+            if not target.exists() and staging.is_dir() and (old / TOC).is_file():
+                os.replace(old, target)
+                shutil.rmtree(staging, ignore_errors=True)
+                log.info("put the addon back in %s after an interrupted update", target)
+
+
 def replace_addon(source: Path, target: Path) -> None:
     """Swap ``target`` for a copy of ``source``. On failure the original stays (or is put back)."""
-    staging = target.parent / f".{ADDON}.new"
-    old = target.parent / f".{ADDON}.old"
+    staging, old = _swap_folders(target)
     for leftover in (staging, old):
         shutil.rmtree(leftover, ignore_errors=True)
     try:
@@ -155,6 +173,7 @@ _waiting: set[Path] = set()  # folders already logged as waiting for the game to
 
 def keep_updated(cfg: Config, *, source: Path | None = None, is_running=game_running) -> list[Path]:
     """Update every installed addon older than the app's copy. Returns the folders updated."""
+    recover_interrupted(cfg.wow_paths)
     if not cfg.update_addon:
         return []
     source = source or bundled_addon()
