@@ -29,13 +29,18 @@ Records.MIN_RATE_COMBAT_SECONDS = 60
 -- 2: a run marked as completed in 0.2.10 (flags.marked_completed) is judged like any other.
 Records.RULES = 2
 
--- The final bosses and wings this version knows, as one string: "map:encounter,..." and
--- "wing:map:key:encounter,..." in sorted order.
+-- The final bosses, every-boss lists and wings this version knows, as one string: "map:encounter,...",
+-- "every:map:encounter,..." and "wing:map:key:encounter,..." in sorted order.
 local function finalsKey()
   local keys = {}
   for map, bosses in pairs(FT.FINAL_ENCOUNTERS or {}) do
     for id in pairs(bosses) do
       keys[#keys + 1] = map .. ":" .. id
+    end
+  end
+  for map, bosses in pairs(FT.EVERY_BOSS or {}) do
+    for id in pairs(bosses) do
+      keys[#keys + 1] = "every:" .. map .. ":" .. id
     end
   end
   for map, wings in pairs(FT.WINGS or {}) do
@@ -130,20 +135,19 @@ function Records.summarize(run)
   local started = run.timing.started_at
   local ended = run.timing.ended_at or run.timing.last_updated_at or started
   local bosses, wipes, killed = 0, 0, {}
-  local finals = FT.FINAL_ENCOUNTERS[run.instance.map_id] or {}
-  local finalBoss = false
   for _, e in ipairs(run.encounters or {}) do
     if e.success == true and not killed[e.encounter_id] then
       killed[e.encounter_id] = true
       bosses = bosses + 1
-      finalBoss = finalBoss or finals[e.encounter_id] == true
     elseif e.success == false then
       wipes = wipes + 1
     end
   end
-  -- No completion event (a group formed outside the dungeon finder) but the final boss died.
+  -- No completion event (a group formed outside the dungeon finder) but the final boss died, or
+  -- every boss of a dungeon whose final boss is not known.
+  local cleared = FT.clearedBy(run.instance.map_id, killed)
   local result = run.state
-  if result ~= "completed" and result ~= "abandoned" and finalBoss then
+  if result ~= "completed" and result ~= "abandoned" and cleared then
     result = "completed"
   end
   local deaths = 0
@@ -175,7 +179,8 @@ function Records.summarize(run)
     ended_at = ended,
     duration = math.max(0, ended - started),
     result = result,
-    final_boss = finalBoss,
+    final_boss = cleared == "final",
+    every_boss = cleared == "every",
     bosses = bosses,
     wipes = wipes,
     deaths = deaths,
@@ -313,7 +318,7 @@ function Records.init()
     rec.backfilled = true
   end
   if rec.finals ~= finalsKey() then
-    -- An update added a final boss: a stored run that killed it now counts as completed.
+    -- An update added a final boss or an every-boss list: a stored run it covers now counts as completed.
     rec = Records.rebuild()
   end
   return rec

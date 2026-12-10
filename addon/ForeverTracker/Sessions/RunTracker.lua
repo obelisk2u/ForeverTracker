@@ -191,8 +191,9 @@ end
 -- within the grace period, even after leaving the group outside: the next group's run was added
 -- to the previous one. RT.splitMerged separates such a run where the player went back in.
 --
--- The same happens to any version when a group finishes a dungeon whose final boss is not in
--- FT.FINAL_ENCOUNTERS, resets it and goes straight back in: the run never ended. A boss dies once
+-- The same happens to any version when a group finishes a dungeon the addon cannot tell is finished
+-- (FT.clearedBy: its final boss is not known and not every boss died), resets it and goes straight
+-- back in: the run never ended. A boss dies once
 -- per instance, so pulling one this run already killed means a new run; RT.splitOnRepeat splits
 -- the open run then, and RT.splitStored splits runs stored that way when the addon loads. A group
 -- that goes from one wing of Scarlet Monastery into another (FT.WINGS: they share one map ID)
@@ -599,18 +600,16 @@ function RT.splitStored()
   return count
 end
 
--- The dungeon's final boss died in this run and the player is alive: nothing left to come back for.
-local function killedFinal(run)
-  local finals = FT.FINAL_ENCOUNTERS and FT.FINAL_ENCOUNTERS[run.instance.map_id]
-  if not finals then
-    return false
-  end
+-- This run finished its dungeon (FT.clearedBy): it killed the final boss, or every boss of a dungeon
+-- whose final boss is not known. Nothing is left to come back for.
+local function cleared(run)
+  local killed = {}
   for _, e in ipairs(run.encounters or {}) do
-    if e.success == true and finals[e.encounter_id] then
-      return true
+    if e.success == true then
+      killed[e.encounter_id] = true
     end
   end
-  return false
+  return FT.clearedBy(run.instance.map_id, killed) ~= nil
 end
 
 local function playerAlive()
@@ -619,7 +618,7 @@ local function playerAlive()
 end
 
 local function finishedAlive(run)
-  return killedFinal(run) and playerAlive()
+  return cleared(run) and playerAlive()
 end
 
 -- Outside the dungeon with nothing to go back for: the player left the group after leaving the
@@ -639,10 +638,11 @@ RT.FINISH_DELAY_SECONDS = 20
 RT.FINISH_RETRY_SECONDS = 5
 RT.FINISH_MAX_TRIES = 12
 
--- The final boss died: end the run once the meter has read the fight (out of combat).
+-- The dungeon is finished (the final boss, or the last of every boss, died): end the run once the
+-- meter has read the fight (out of combat).
 function RT.afterBossKill(run)
   local st = state()
-  if not st or st.finishing or not killedFinal(run) then
+  if not st or st.finishing or not cleared(run) then
     return
   end
   st.finishing = true

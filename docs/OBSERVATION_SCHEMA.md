@@ -74,7 +74,7 @@ never guessed at; such roster entries stay unidentified.
 
 `flags.ended_by_player` (addon 0.2.12): the player stopped recording the run by hand (the records window's
 **End run** or `/ft end`). The run ends `unknown` (or `left` from outside) and claims nothing: whether it was
-completed is inferred from a completion event or the dungeon's final boss, as for any run. Addon 0.2.10 sent
+completed is inferred from a completion event, the dungeon's final boss or, where that is not known, every one of its bosses, as for any run. Addon 0.2.10 sent
 `flags.marked_completed` for the same button ("Mark as completed"); it is treated the same way.
 
 All timestamps are **server epoch seconds** (`GetServerTime()`), so different observers' records share one clock.

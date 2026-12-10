@@ -407,6 +407,74 @@ describe("personal records", function()
     eq(#records().history, 2, "the next load does not rebuild them again")
   end)
 
+  -- Alcaz Prison as a group formed outside the dungeon finder cleared it on 2026-12-09. Its final
+  -- boss is not known (the client lists Blazeroar last; that group killed The Questioner last), so
+  -- killing every boss completes it.
+  local ALCAZ = { name = "Alcaz Prison", mapId = 2994 }
+  local ALCAZ_BOSSES = {
+    { 3403, "Overseer Wrex" },
+    { 3410, "Tidemistress Ca'zass" },
+    { 3418, "Katerina the Cleaner" },
+    { 3409, "Blazeroar" },
+    { 3415, "The Questioner" },
+  }
+
+  it("counts a run that killed every boss as completed where the final boss is not known", function()
+    boot()
+    Mock.enterDungeon(ALCAZ)
+    for i, b in ipairs(ALCAZ_BOSSES) do
+      boss(b[1], b[2], true)
+      Mock.advance(120)
+      if i < #ALCAZ_BOSSES then
+        truthy(activeRun(), "still running with bosses left")
+      end
+    end
+    falsy(activeRun(), "the run ended at the last boss")
+    Mock.leaveInstance()
+    Mock.advance(901)
+    eq(#observationsOf("dungeon_run"), 1)
+    eq(lastObservation("dungeon_run").completion.status, "none", "the uploaded record claims nothing")
+    local s = records().history[1]
+    eq(s.result, "completed")
+    eq(s.every_boss, true)
+    eq(s.final_boss, false)
+    eq(Mock.ft.Records.view(AUTUMN).totals.completed, 1)
+  end)
+
+  it("does not count a run that skipped a boss or wiped on one", function()
+    boot()
+    Mock.enterDungeon(ALCAZ)
+    for i = 1, 4 do
+      boss(ALCAZ_BOSSES[i][1], ALCAZ_BOSSES[i][2], true)
+    end
+    boss(ALCAZ_BOSSES[5][1], ALCAZ_BOSSES[5][2], false)
+    Mock.advance(60)
+    truthy(activeRun(), "a wipe on the last boss does not end the run")
+    Mock.leaveInstance()
+    Mock.advance(901)
+    eq(records().history[1].result, "left")
+    eq(records().history[1].every_boss, false)
+  end)
+
+  it("counts a stored run as completed once an update lists every boss of its dungeon", function()
+    local ft = boot()
+    ft.EVERY_BOSS[2994] = nil -- as 0.2.14 had it
+    Mock.enterDungeon(ALCAZ)
+    for _, b in ipairs(ALCAZ_BOSSES) do
+      boss(b[1], b[2], true)
+    end
+    truthy(activeRun(), "0.2.14 could not tell the dungeon was finished")
+    Mock.leaveInstance()
+    Mock.advance(901)
+    eq(records().history[1].result, "left")
+    ForeverTrackerDB.records.finals = "as 0.2.14 noted it"
+
+    Mock.reload()
+    eq(#records().history, 1)
+    eq(records().history[1].result, "completed")
+    eq(records().history[1].every_boss, true)
+  end)
+
   it("keeps totals and personal bests across runs", function()
     boot()
     dungeonRun({ completed = true, minutes = 20, damage = 90000, combat = 120, bosses = 3 })

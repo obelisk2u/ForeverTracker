@@ -405,6 +405,8 @@ local function runsTab(content)
     tooltipLine("Result", r[1], r[2])
     if s.result == "completed" and s.final_boss then
       tooltipLine("The final boss was killed.", nil, C.faint)
+    elseif s.result == "completed" and s.every_boss then
+      tooltipLine("Every boss was killed.", nil, C.faint)
     elseif s.result == "left" or s.result == "disconnected" then
       tooltipLine("No completion event was seen. That does not mean the group failed.", nil, C.faint)
     end

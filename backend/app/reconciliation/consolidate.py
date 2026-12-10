@@ -32,7 +32,7 @@ from app.models import (
 )
 from app.models.base import from_epoch
 from app.reconciliation.dungeons import wing_dungeon
-from app.reconciliation.final_encounters import final_encounters, wing_for
+from app.reconciliation.final_encounters import every_boss, final_encounters, wing_for
 from app.reconciliation.matcher import member_intervals
 from app.reconciliation.metrics import (
     Candidate,
@@ -116,6 +116,9 @@ def _outcome(links: list[LinkedObservation], dungeon: Dungeon, encounters: list[
     kills = [e for e in encounters if e.encounter_id in finals and e.success]
     if kills:
         return "completed", "probable", [{"kind": "final_encounter_killed", "encounter_id": kills[0].encounter_id}]
+    everyone = every_boss(dungeon)
+    if everyone and everyone <= {e.encounter_id for e in encounters if e.success}:
+        return "completed", "probable", [{"kind": "every_boss_killed"}]
     states = [link.obs.state for link in links]
     if "abandoned" in states:
         return "abandoned", "none", [{"kind": "abandon_vote_passed"}]

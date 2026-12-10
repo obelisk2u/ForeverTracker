@@ -26,8 +26,20 @@ def test_final_bosses_match_the_website():
     table = lua.eval("Mock.ft.FINAL_ENCOUNTERS")
     in_addon = {int(map_id): {int(e) for e in finals.keys()} for map_id, finals in table.items()}
     catalog = json.loads((REPO / "backend" / "app" / "reconciliation" / "final_encounters.json").read_text(encoding="utf-8"))
-    on_website = {int(map_id): {int(e) for e in d["final"]} for map_id, d in catalog["dungeons"].items()}
+    on_website = {int(map_id): {int(e) for e in d["final"]} for map_id, d in catalog["dungeons"].items() if d.get("final")}
     assert in_addon == on_website
+
+
+def test_every_boss_lists_match_the_website():
+    """Where the final boss is not known, the records window and the website must both need the same bosses."""
+    lua = new_runtime()
+    lua.execute("Mock.loadAddon(nil)")
+    table = lua.eval("Mock.ft.EVERY_BOSS")
+    in_addon = {int(map_id): {int(e) for e in bosses.keys()} for map_id, bosses in table.items()}
+    catalog = json.loads((REPO / "backend" / "app" / "reconciliation" / "final_encounters.json").read_text(encoding="utf-8"))
+    on_website = {int(map_id): {int(e) for e in d["bosses"]} for map_id, d in catalog["dungeons"].items() if d.get("bosses")}
+    assert in_addon == on_website
+    assert 2994 in on_website, "Alcaz Prison is completed by killing every boss"
 
 
 def test_wings_match_the_website():

@@ -1,7 +1,7 @@
 -- The boss whose kill finishes each dungeon, by instance map ID: a copy of
 -- backend/app/reconciliation/final_encounters.json, kept in sync by addon/tests/test_addon.py.
 -- Groups formed outside the dungeon finder never get a completion event, so the records window
--- counts a run that kills one of these bosses as completed, as the website does.
+-- counts a run that kills one of these bosses as completed, as the website does (FT.clearedBy).
 local _, FT = ...
 
 FT.FINAL_ENCOUNTERS = {
@@ -30,6 +30,40 @@ FT.FINAL_ENCOUNTERS = {
   [3039] = { [3451] = true }, -- Krol'dok Stronghold: Overseer Mugg
   [3065] = { [3496] = true }, -- The Hall of Thanes: Durgen Dirgehammer
 }
+
+-- Dungeons whose final boss is not known (the client's encounter order and real clears disagree, or
+-- nobody has cleared one yet), by map ID: every boss the game lists for them. A run that kills all
+-- of them is completed, whichever died last. A copy of the "bosses" in
+-- backend/app/reconciliation/final_encounters.json, kept in sync by the same test.
+FT.EVERY_BOSS = {
+  [109] = { [3582] = true, [3583] = true, [3584] = true, [3585] = true, [3586] = true, [3587] = true, [3588] = true, [3589] = true }, -- Sunken Temple: Atal'alarion, Avatar of Hakkar, Shade of Eranikus, Hazzas, Morphaz, Weaver, Dreamscythe, Jammal'an the Prophet
+  [2875] = { [3141] = true, [3146] = true, [3144] = true, [3145] = true, [3143] = true, [3152] = true, [3168] = true, [3169] = true, [3170] = true, [3171] = true, [3172] = true }, -- Karazhan Crypts: Harbinger of Sin, Creeping Malison, Three Little Wolves, Dark Rider, Kharon, Unk'omon, Hans and Greta, The Ugly Goblin, Kaigy Maryla, Sairuh Maryla, Barian Maryla
+  [2974] = { [3315] = true, [3316] = true, [3327] = true, [3322] = true, [3334] = true, [3323] = true, [3336] = true }, -- Blackmaw Hold: Withermaw, Impaan the Imprisoner, Elder Shaman Bloodmane, Bonesnout the Unbroken, Varrox Bleakhoof, Blackmaw Behemoth, Unbound Spirit
+  [2994] = { [3403] = true, [3410] = true, [3418] = true, [3415] = true, [3409] = true }, -- Alcaz Prison: Overseer Wrex, Tidemistress Ca'zass, Katerina the Cleaner, The Questioner, Blazeroar
+  [2999] = { [3353] = true, [3357] = true, [3355] = true, [3408] = true, [3411] = true, [3412] = true, [3354] = true }, -- Ruins of Lordaeron: Witherfang, The Abandoned, The Butcher, Lordaeron Captain, Viktor the Vile, Bjork, Rath'mael
+  [3001] = { [3498] = true, [3499] = true, [3500] = true, [3501] = true, [3507] = true, [3503] = true, [3504] = true, [3597] = true, [3505] = true, [3600] = true, [3502] = true }, -- The Shaper's Terrace: Titanosaur, Ravasaur Hunters, Thunderhoof, Venomridge, Direhorn Matriarch, Cinder, King Op, Snowtalon, Bolt, Vitrix, Nanaya
+}
+
+-- How a run with no completion event shows it finished its dungeon: "final" when it killed the
+-- final boss, "every" when it killed every boss of a dungeon in FT.EVERY_BOSS, otherwise nil.
+-- killed: encounter ID -> true for each boss the run killed.
+function FT.clearedBy(mapId, killed)
+  for id in pairs((mapId and FT.FINAL_ENCOUNTERS[mapId]) or {}) do
+    if killed[id] then
+      return "final"
+    end
+  end
+  local every = mapId and FT.EVERY_BOSS[mapId]
+  if not every then
+    return nil
+  end
+  for id in pairs(every) do
+    if not killed[id] then
+      return nil
+    end
+  end
+  return "every"
+end
 
 -- Dungeons whose wings share one instance map ID, by map ID: each wing's bosses. A run is in the
 -- wing of the first of these bosses it pulls; one that pulls none is the whole dungeon. A copy of

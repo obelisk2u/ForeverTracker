@@ -1,5 +1,5 @@
 {
-  "about": "The boss whose kill finishes each Forever dungeon, keyed by the instance map ID (8th return of GetInstanceInfo). A run that kills one of these counts as completed even without a completion event (groups formed outside the dungeon finder never get one). Source: the last boss in each dungeon's encounter order in the Forever client's DungeonEncounter table (build 1.60.1.70862, wago.tools branch wowf). Where wings share one map, each wing's last boss is listed. `wings`: the bosses of each wing of a dungeon whose wings share one map ID; a run counts as the wing of the first of these bosses it pulls, and a run that pulls none stays the whole dungeon. Kept in sync with addon/ForeverTracker/Data/Dungeons.lua by a test.",
+  "about": "The boss whose kill finishes each Forever dungeon, keyed by the instance map ID (8th return of GetInstanceInfo). A run that kills one of these counts as completed even without a completion event (groups formed outside the dungeon finder never get one). Source: the last boss in each dungeon's encounter order in the Forever client's DungeonEncounter table (build 1.60.1.70862, wago.tools branch wowf). Where wings share one map, each wing's last boss is listed. `wings`: the bosses of each wing of a dungeon whose wings share one map ID; a run counts as the wing of the first of these bosses it pulls, and a run that pulls none stays the whole dungeon. `bosses`: for a dungeon whose final boss is not known (the client's encounter order and real clears disagree, or nobody has cleared it yet), every boss the game lists for it (its DungeonEncounter rows that apply to every difficulty, DifficultyID 0, build 1.60.1.71346); a run that kills all of them counts as completed, whichever died last. Kept in sync with addon/ForeverTracker/Data/Dungeons.lua by a test.",
   "dungeons": {
     "33": { "name": "Shadowfang Keep", "final": { "2755": "Archmage Arugal" } },
     "34": { "name": "Stormwind Stockade", "final": { "2760": "Bazil Thredd" } },
@@ -9,6 +9,7 @@
     "48": { "name": "Blackfathom Deeps", "final": { "2910": "Aku'mai", "2767": "Aku'mai", "2891": "Aku'mai" } },
     "70": { "name": "Uldaman", "final": { "554": "Archaedas" } },
     "90": { "name": "Gnomeregan", "final": { "2772": "Mekgineer Thermaplugg", "2940": "Mekgineer Thermaplugg" } },
+    "109": { "name": "Sunken Temple", "bosses": { "3582": "Atal'alarion", "3583": "Avatar of Hakkar", "3584": "Shade of Eranikus", "3585": "Hazzas", "3586": "Morphaz", "3587": "Weaver", "3588": "Dreamscythe", "3589": "Jammal'an the Prophet" } },
     "129": { "name": "Razorfen Downs", "final": { "2785": "Amnennar the Coldbringer" } },
     "189": {
       "name": "Scarlet Monastery",
@@ -30,9 +31,14 @@
     "389": { "name": "Ragefire Chasm", "final": { "2735": "Bazzalan" } },
     "429": { "name": "Dire Maul", "final": { "346": "Alzzin the Wildshaper", "361": "Prince Tortheldrin", "368": "King Gordok" } },
     "2784": { "name": "Demon Fall Canyon", "final": { "3080": "Azgaloth" } },
+    "2875": { "name": "Karazhan Crypts", "bosses": { "3141": "Harbinger of Sin", "3146": "Creeping Malison", "3144": "Three Little Wolves", "3145": "Dark Rider", "3143": "Kharon", "3152": "Unk'omon", "3168": "Hans and Greta", "3169": "The Ugly Goblin", "3170": "Kaigy Maryla", "3171": "Sairuh Maryla", "3172": "Barian Maryla" } },
     "2959": { "name": "City of Dalaran", "final": { "3303": "Shade of the Archmage" }, "verified_in_game": "2026-11-16" },
     "2970": { "name": "The Drowned City", "final": { "3479": "Min'loth the Serpent" }, "verified_in_game": "2026-11-29" },
+    "2974": { "name": "Blackmaw Hold", "bosses": { "3315": "Withermaw", "3316": "Impaan the Imprisoner", "3327": "Elder Shaman Bloodmane", "3322": "Bonesnout the Unbroken", "3334": "Varrox Bleakhoof", "3323": "Blackmaw Behemoth", "3336": "Unbound Spirit" } },
+    "2994": { "name": "Alcaz Prison", "bosses": { "3403": "Overseer Wrex", "3410": "Tidemistress Ca'zass", "3418": "Katerina the Cleaner", "3415": "The Questioner", "3409": "Blazeroar" }, "verified_in_game": "2026-12-09" },
     "2998": { "name": "Excavation Site: Wetlands", "final": { "3482": "Relic Guardian" }, "verified_in_game": "2026-11-16" },
+    "2999": { "name": "Ruins of Lordaeron", "bosses": { "3353": "Witherfang", "3357": "The Abandoned", "3355": "The Butcher", "3408": "Lordaeron Captain", "3411": "Viktor the Vile", "3412": "Bjork", "3354": "Rath'mael" } },
+    "3001": { "name": "The Shaper's Terrace", "bosses": { "3498": "Titanosaur", "3499": "Ravasaur Hunters", "3500": "Thunderhoof", "3501": "Venomridge", "3507": "Direhorn Matriarch", "3503": "Cinder", "3504": "King Op", "3597": "Snowtalon", "3505": "Bolt", "3600": "Vitrix", "3502": "Nanaya" } },
     "3039": { "name": "Krol'dok Stronghold", "final": { "3451": "Overseer Mugg" }, "verified_in_game": "2026-11-29" },
     "3065": { "name": "The Hall of Thanes", "final": { "3496": "Durgen Dirgehammer" }, "verified_in_game": "2026-11-10" }
   }

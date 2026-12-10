@@ -75,7 +75,8 @@ idempotent.
 * **Timing**: earliest start, latest end among finished records (an observer still "in progress" does not hold the
   run open once another observer has finished it).
 * **Outcome**: `completed/verified` if any observer saw a completion event; `completed/probable` if the curated final
-  boss was killed; else `abandoned` if an abandon vote passed; else `in_progress`, `disconnected`, `left` or
+  boss was killed, or, for a dungeon whose final boss is not known (`bosses` in `final_encounters.json`: every boss the
+  game lists for it), every one of those bosses was killed; else `abandoned` if an abandon vote passed; else `in_progress`, `disconnected`, `left` or
   `unknown`. A run the player ended by hand in the addon (`flags.ended_by_player`, or `flags.marked_completed` from
   0.2.10) is judged the same way. Only `verified` completions count in completion statistics.
 * **Participants**: union of presence intervals, most frequent assigned role, highest level, count of observers that

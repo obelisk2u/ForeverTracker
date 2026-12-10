@@ -51,7 +51,7 @@ export function OutcomeBadge({ outcome, confidence }: { outcome: string; confide
     outcome === "completed"
       ? confidence === "verified"
         ? "Completion confirmed by an in-game completion event"
-        : "The final boss was killed (groups formed outside the dungeon finder get no completion event)"
+        : "The final boss was killed, or every boss where the final one isn't known (groups formed outside the dungeon finder get no completion event)"
       : outcome === "left" || outcome === "disconnected"
         ? "Observers left before any completion event; this does not mean the group failed"
         : undefined;
